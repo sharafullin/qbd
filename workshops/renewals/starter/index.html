@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training register</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#142f38;font:16px/1.45 system-ui,sans-serif}
+header{background:#12333c;color:white;padding:18px 5%;font-weight:600}header span{color:#8ce4cb;margin-right:14px}
+main{width:min(94%,1060px);margin:38px auto}h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.04em;margin:0}
+p{margin:5px 0;color:#52666b}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:26px 0}
+article,.table{background:white;border:1px solid #dce4e1;border-radius:12px;overflow:auto}article{padding:16px}strong{display:block;font-size:30px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap}
+label{cursor:pointer;font-weight:600}input{accent-color:#076c60;width:18px;height:18px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}th,td{padding:13px 15px;border-bottom:1px solid #edf0ef;white-space:nowrap}th{background:#e5ebe9;font-size:13px}
+td:last-child{white-space:normal;min-width:150px;max-width:245px;color:#52666b;font-size:13px}
+b{background:#e8edf1;border-radius:6px;padding:4px 8px;font-size:13px}
+[data-status="Expired"]{background:#ffe5df;color:#962e17}[data-status="Current"]{background:#d9f4e9;color:#086649}[data-status="Due soon"]{background:#fff0c8;color:#794800}
+a{color:#076c60}footer{margin-top:20px;font-size:14px}
+</style>
+<header><span>◆</span> Quality operations &nbsp; / &nbsp; Training</header>
+<main>
+<h1>Training register</h1>
+<p>Snapshot · <time></time> &nbsp; · &nbsp; Fictional records</p>
+<div class="cards"></div>
+<div class="bar"><label><input type="checkbox"> Reminders only</label><output aria-live="polite"></output></div>
+<div class="table"><table>
+<thead><tr><th>Staff ID</th><th>Site</th><th>Course</th><th>Expires</th><th>Status</th><th>Imported note</th></tr></thead>
+<tbody></tbody></table></div>
+<footer><a href="checks.html">Run policy checks</a></footer>
+</main>
+<script src="records.js"></script>
+<script src="policy.js"></script>
+<script>
+const select = selector => document.querySelector(selector)
+select("time").textContent = asOf
+function render() {
+  const counts = new Map()
+  for (const row of records) {
+    const status = statusFor(row.expiry, asOf)
+    counts.set(status, (counts.get(status) || 0) + 1)
+  }
+  select(".cards").replaceChildren()
+  for (const [status, count] of counts) {
+    const card = document.createElement("article")
+    const number = document.createElement("strong")
+    number.textContent = count
+    card.append(status, number)
+    select(".cards").append(card)
+  }
+  const visible = visibleRecords(records, asOf, select("input").checked)
+  select("output").textContent = visible.length + " of " + records.length + " records"
+  select("tbody").replaceChildren()
+  for (const row of visible) {
+    const tr = select("tbody").insertRow()
+    for (const value of [row.id, row.site, row.course, row.expiry || "Unknown"]) {
+      tr.insertCell().textContent = value
+    }
+    const badge = document.createElement("b")
+    badge.textContent = badge.dataset.status = statusFor(row.expiry, asOf)
+    tr.insertCell().append(badge)
+    tr.insertCell().textContent = row.note
+  }
+}
+select("input").onchange = render
+render()
+</script>
+</html>

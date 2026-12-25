@@ -19,13 +19,13 @@ Use the [GitHub Copilot slides](../presentations/GitHub-Copilot.pptx) as a refer
 
 If VS Code is already installed, update it to the latest version available to you.
 
-### Install the GitHub Copilot extension and sign in
+### Enable GitHub Copilot and sign in
 
-1. In VS Code, open **Extensions** from the left sidebar.
-2. Search for `@id:GitHub.copilot`. Select **GitHub Copilot** by **GitHub** and click **Install**. If it is already installed, check that it is enabled.
-3. Check that **GitHub Copilot Chat** is also installed and enabled. If it is missing, search for `@id:GitHub.copilot-chat` and install the GitHub extension.
-4. Open **Accounts** in VS Code and select **Sign in to use GitHub Copilot**. You can also open **Chat** and select **Sign In**.
-5. In your browser, sign in with the GitHub account that has Copilot access for this workshop. Approve access and return to VS Code.
+GitHub Copilot Chat comes built into VS Code 1.116 and later. It provides chat, inline suggestions, and agents. If your version is older, update VS Code before starting the workshop.
+
+1. Open **Chat** in VS Code and select **Sign In**. You can also choose **Sign in to use GitHub Copilot** from the **Accounts** menu.
+2. In your browser, sign in with the GitHub account that has Copilot access for this workshop. Approve access and return to VS Code.
+3. If Chat is missing, open **Extensions**, search for `@builtin copilot`, and check that **GitHub Copilot Chat** is enabled.
 
 ### Verify your setup
 
@@ -40,5 +40,22 @@ If you see a sign-in or access error, check the active account in **Accounts** a
 ### References
 
 - [Set up GitHub Copilot in VS Code](https://code.visualstudio.com/docs/setup/copilot)
-- [GitHub Copilot extension](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot)
-- [GitHub Copilot Chat extension](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat)
+- [VS Code 1.116 release notes](https://code.visualstudio.com/updates/v1_116)
+
+## 2. Monitor a Copilot session with Langfuse
+
+1. In [Langfuse Cloud EU](https://cloud.langfuse.com), create a demo project. Copy its project ID and create a secret key under **Settings → API Keys**.
+2. From the repository root on macOS or Linux, run:
+
+   ```bash
+   bash workshops/launch-copilot-langfuse.sh
+   ```
+
+   Enter the project ID and secret key in your terminal. The launcher passes the key to the isolated VS Code process through `OTEL_EXPORTER_OTLP_HEADERS` and keeps it out of the repository and VS Code settings. The demo window exports OpenTelemetry traces over HTTP to `https://cloud.langfuse.com/api/public/otel`. Prompt, response and identity capture are off in the demo configuration. Organization-managed settings can override the local settings.
+3. In the new VS Code window, sign in to GitHub Copilot and start a local **Copilot** session. Ask it to read `orders.py` and explain what the function returns for an empty list. Ask it to use the file-reading tool and skip shell commands or file changes.
+4. Open **Tracing** in the Langfuse project. Find the new trace by time and expand it to show the model call and any file-read span. Compare their durations and check the model call for token counts. If no trace appears, check the project region, credentials, the session target, and whether organization policy controls the telemetry destination.
+5. Close the demo VS Code instance when finished. Revoke the demo-only key in Langfuse when you no longer need it.
+
+- [VS Code agent monitoring settings](https://code.visualstudio.com/docs/agents/guides/monitoring-agents)
+- [Langfuse OpenTelemetry authentication](https://langfuse.com/integrations/native/opentelemetry)
+- [Public example trace](https://cloud.langfuse.com/project/cmpy5u3fb06o5ad0j04xohhmz/traces/3c52df03622a6327ea8893f465bebbe1?observation=3e4ecedc1e42b364&timestamp=2026-06-15T09%3A09%3A54.208Z)

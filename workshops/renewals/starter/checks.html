@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Policy checks</title>
+<style>body{font:18px/1.7 system-ui;max-width:760px;margin:5% auto;padding:16px;color:#163b3e}li{color:#096450}li.fail{color:#a32215}</style>
+<a href="index.html">← Training register</a>
+<h1>Policy checks</h1>
+<ol></ol>
+<p>Checks incomplete. Look for script errors.</p>
+<script src="records.js"></script>
+<script src="policy.js"></script>
+<script src="checks.js"></script>
+<script>
+let passed = 0
+function check(name, actual, expected) {
+  const ok = actual === expected
+  if (ok) passed++
+  const item = document.createElement("li")
+  item.textContent = (ok ? "PASS · " : "FAIL · ") + name + (ok ? "" : " — expected " + expected + ", got " + actual)
+  if (!ok) item.className = "fail"
+  document.querySelector("ol").append(item)
+}
+runChecks(check)
+document.querySelector("p").textContent = passed + " of " + document.querySelectorAll("li").length + " passed"
+</script>
+</html>
