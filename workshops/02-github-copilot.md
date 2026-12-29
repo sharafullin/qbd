@@ -45,17 +45,48 @@ If you see a sign-in or access error, check the active account in **Accounts** a
 ## 2. Monitor a Copilot session with Langfuse
 
 1. In [Langfuse Cloud EU](https://cloud.langfuse.com), create a demo project. Copy its project ID and create a secret key under **Settings → API Keys**.
-2. From the repository root on macOS or Linux, run:
+2. On macOS, use the device-wide Copilot policy at `/Library/Application Support/GitHubCopilot/managed-settings.json`. From Terminal, create the directory if needed and open the file with administrator access.
 
    ```bash
-   bash workshops/launch-copilot-langfuse.sh
+   sudo mkdir -p "/Library/Application Support/GitHubCopilot"
+   sudoedit "/Library/Application Support/GitHubCopilot/managed-settings.json"
    ```
 
-   Enter the project ID and secret key in your terminal. The launcher passes the key to the isolated VS Code process through `OTEL_EXPORTER_OTLP_HEADERS` and keeps it out of the repository and VS Code settings. The demo window exports OpenTelemetry traces over HTTP to `https://cloud.langfuse.com/api/public/otel`. Prompt, response and identity capture are off in the demo configuration. Organization-managed settings can override the local settings.
-3. In the new VS Code window, sign in to GitHub Copilot and start a local **Copilot** session. Ask it to read `orders.py` and explain what the function returns for an empty list. Ask it to use the file-reading tool and skip shell commands or file changes.
-4. Open **Tracing** in the Langfuse project. Find the new trace by time and expand it to show the model call and any file-read span. Compare their durations and check the model call for token counts. If no trace appears, check the project region, credentials, the session target, and whether organization policy controls the telemetry destination.
-5. Close the demo VS Code instance when finished. Revoke the demo-only key in Langfuse when you no longer need it.
+   If the file exists, preserve its other settings and review any existing `telemetry` configuration before merging this example. If your organization manages Copilot telemetry, check with your administrator before changing its destination.
 
+   ```json
+   {
+     "telemetry": {
+       "enabled": true,
+       "endpoint": "https://cloud.langfuse.com/api/public/otel",
+       "protocol": "http/protobuf",
+       "headers": {
+         "Authorization": "Bearer YOUR_LANGFUSE_SECRET_KEY",
+         "langfuse-project-id": "YOUR_LANGFUSE_PROJECT_ID",
+         "x-langfuse-ingestion-version": "4"
+       },
+       "captureContent": true
+     }
+   }
+   ```
+
+   - Replace `YOUR_LANGFUSE_SECRET_KEY` with the `sk-lf-…` key, keeping the `Bearer` prefix. Replace `YOUR_LANGFUSE_PROJECT_ID` with the project ID from step 1. Keep the ingestion version set to `"4"`.
+   - `enabled` turns on export. `endpoint` is the OTLP endpoint for Langfuse Cloud EU, and `protocol` selects HTTP with Protocol Buffers.
+   - `captureContent` includes prompts, responses, and tool content in the trace. Use synthetic workshop data. Set it to `false` for the demo if you only want metadata such as timing and token counts.
+   - Keep the policy file out of Git. The file should be owned by `root`, readable by the intended Copilot users, and writable only by its owner.
+
+3. Fully quit and reopen VS Code, then start a local session using the **Copilot** agent harness. In a scratch folder, create `orders.py` with the following sample function.
+
+   ```python
+   def total_quantity(orders):
+       return sum(order["quantity"] for order in orders)
+   ```
+
+   Ask Copilot to read `orders.py` with its file-reading tool and explain what the function returns for an empty list. Ask it to skip shell commands and file changes. To verify the same policy in Copilot CLI or the GitHub Copilot desktop app, restart that client, start a local session, and send a distinct test prompt.
+4. Open **Tracing** in the Langfuse project. Find the new trace by time and expand the model call and any file-read span. Check the model call for duration, token counts, and **Input** and **Output**. If no trace appears, check the project region, credentials, session target, and whether a higher-priority policy controls the telemetry destination.
+5. After the demo, remove the telemetry settings you added or restore the previous telemetry configuration. Restart the clients and revoke the demo-only key when you no longer need it.
+
+- [Deploy file-based Copilot managed settings](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/deploy-managed-settings#deploying-file-based-settings)
 - [VS Code agent monitoring settings](https://code.visualstudio.com/docs/agents/guides/monitoring-agents)
 - [Langfuse OpenTelemetry authentication](https://langfuse.com/integrations/native/opentelemetry)
 - [Public example trace](https://cloud.langfuse.com/project/cmpy5u3fb06o5ad0j04xohhmz/traces/3c52df03622a6327ea8893f465bebbe1?observation=3e4ecedc1e42b364&timestamp=2026-06-15T09%3A09%3A54.208Z)
